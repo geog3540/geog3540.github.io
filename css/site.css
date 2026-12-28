@@ -93,7 +93,9 @@ button{font:inherit}
 .row.minor,.row.flows{gap:18px 14px;margin-top:12px}
 .flows .card{--h:165px}
 .card p{margin:0;color:var(--soft);font-size:.875rem;line-height:1.4}
-.featured .card{--h:300px}
+.featured .row{container-type:inline-size}
+/* three cards to a row at any desktop width */
+.featured .card{--h:calc((100cqw - 32px)*.19)}
 .featured .card h3{font-size:1.3rem;font-weight:800}
 .featured .card p{font-size:1rem}
 .featured .card .about{color:var(--ink);margin-top:6px;max-width:60ch}
