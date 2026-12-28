@@ -1,11 +1,12 @@
-"""Combine two raters' scores, choose featured maps and put higher-rated maps first within each year.
+"""Combine two raters' scores, suggest featured maps and put higher-rated maps first within each year.
 
 Reads review/rater-a.csv and review/rater-b.csv (private, ignored by Git) with the columns
 id,question,type,symbols,hierarchy,legend,depth,snapshot[,note], each score 0 to 4.
-Writes review/scores.csv and updates `featured` and the order in data/projects.json.
+Writes review/scores.csv and updates the order in data/projects.json. The instructor's featured maps
+stay as they are; run with --apply to replace them with the suggestions.
 Rules and weights are explained in EVALUATION.md.
 """
-import csv, json
+import csv, json, sys
 from collections import Counter
 
 WEIGHTS = dict(question=20, type=20, symbols=15, hierarchy=15, legend=10, depth=10, snapshot=10)
@@ -35,10 +36,14 @@ while len(chosen) < FEATURED:
     chosen.add(best['id'])
     year[best['year']] += 1; theme[best['theme']] += 1; kind[best['technique'][0]] += 1
 
-for p in projects:
-    p.pop('featured', None)
-    if p['id'] in chosen:
-        p['featured'] = True
+print('Suggested:', *sorted(chosen))
+if '--apply' in sys.argv:
+    for p in projects:
+        p.pop('featured', None)
+        if p['id'] in chosen:
+            p['featured'] = True
+chosen = {p['id'] for p in projects if p.get('featured')}
+print('Featured: ', *sorted(chosen))
 projects.sort(key=lambda p: (p['year'], not p['final'], -mean[p['id']], p['id']))
 rows = lambda r: ',\n'.join(json.dumps(i, ensure_ascii=False) for i in r)
 with open('data/projects.json', 'w', encoding='utf8', newline='\n') as f:

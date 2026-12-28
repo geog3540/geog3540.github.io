@@ -69,13 +69,100 @@ function drawCloud() {
   fit();
   document.fonts.ready.then(() => { width = 0; fit(); });
   new ResizeObserver(fit).observe($('#cloud'));
+  new ResizeObserver(() => raise(true)).observe($('.hero'));
+  new IntersectionObserver(([e]) => $('.bar').classList.toggle('past', !e.isIntersecting), { rootMargin: '-60px 0px 0px' }).observe($('h1'));
+}
+
+// ---- contours behind the cloud ----
+// Each topic is a hill at its word. Its height is the number of projects shown that have the topic,
+// so the surface is redrawn whenever the selection changes.
+const CELL = 8, LEVELS = [.06, .13, .21, .3, .4, .52, .66, .82, 1];
+let heights = [], frame = 0;
+function raise(now) {
+  const list = [...words], top = Math.max(...list.map(([, w]) => w.n));
+  const goal = list.map(([t]) => shown.filter(p => p.topics.includes(t)).length / top);
+  const from = heights.length ? heights : goal.map(() => 0);
+  const box = $('.hero').getBoundingClientRect(), c = $('#land'), dpr = Math.min(devicePixelRatio || 1, 2);
+  c.width = box.width * dpr; c.height = box.height * dpr;
+  const g = c.getContext('2d');
+  g.scale(dpr, dpr);
+  // two empty cells around the edge keep every contour closed
+  const nx = Math.ceil(box.width / CELL) + 5, ny = Math.ceil(box.height / CELL) + 5;
+  const bell = (n, mid, spread) => Float32Array.from({ length: n }, (_, i) => i && i < n - 1 ? Math.exp(-((((i - 2) * CELL - mid) / spread) ** 2) / 2) : 0);
+  const hills = list.map(([, w]) => {
+    const r = w.getBoundingClientRect();
+    return [bell(nx, r.left + r.width / 2 - box.left, r.width * .3 + 12), bell(ny, r.top + r.height / 2 - box.top, r.height * .42 + 8)];
+  });
+  const paint = () => {
+    const z = new Float32Array(nx * ny);
+    hills.forEach(([hx, hy], k) => {
+      for (let j = 0; j < ny; j++) {
+        const a = hy[j] * heights[k];
+        if (a > .002) for (let i = 0; i < nx; i++) z[j * nx + i] += a * hx[i];
+      }
+    });
+    g.clearRect(0, 0, box.width, box.height);
+    LEVELS.forEach((level, k) => {
+      const path = contour(z, nx, ny, level), t = k / (LEVELS.length - 1);
+      g.fillStyle = `rgb(${9 + 12 * t},${40 + 60 * t},${54 + 62 * t})`;
+      g.strokeStyle = `rgba(150,214,222,${.3 + .2 * t})`;
+      g.fill(path, 'evenodd');
+      g.stroke(path);
+    });
+  };
+  cancelAnimationFrame(frame);
+  if (now || matchMedia('(prefers-reduced-motion:reduce)').matches) { heights = goal; paint(); return; }
+  const t0 = performance.now();
+  const tick = time => {
+    const t = Math.min(1, Math.max(0, (time - t0) / 450)), e = 1 - (1 - t) ** 3;
+    heights = goal.map((h, k) => from[k] + (h - from[k]) * e);
+    paint();
+    if (t < 1) frame = requestAnimationFrame(tick);
+  };
+  frame = requestAnimationFrame(tick);
+}
+
+// Marching squares: walks each cell clockwise and joins the edge where the surface rises above the level to
+// the next edge where it falls below, then chains those segments into closed rings.
+function contour(z, nx, ny, level) {
+  const next = new Map(), at = new Map(), corners = [[0, 0], [1, 0], [1, 1], [0, 1]];
+  for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    const o = j * nx + i, v = [z[o], z[o + 1], z[o + nx + 1], z[o + nx]];
+    const up = v.map(h => h >= level);
+    if (up[0] === up[1] && up[1] === up[2] && up[2] === up[3]) continue;
+    const key = [2 * o, 2 * (o + 1) + 1, 2 * (o + nx), 2 * o + 1];
+    for (let a = 0; a < 4; a++) {
+      const b = (a + 1) % 4;
+      if (up[a] === up[b]) continue;
+      const f = (level - v[a]) / (v[b] - v[a]), p = corners[a], q = corners[b];
+      at.set(key[a], [(i - 2 + p[0] + (q[0] - p[0]) * f) * CELL, (j - 2 + p[1] + (q[1] - p[1]) * f) * CELL]);
+      if (up[b]) {
+        let e = b;
+        while (up[(e + 1) % 4]) e = (e + 1) % 4;
+        next.set(key[a], key[e]);
+      }
+    }
+  }
+  const path = new Path2D();
+  while (next.size) {
+    let k = next.keys().next().value, first = true;
+    while (next.has(k)) {
+      path[first ? 'moveTo' : 'lineTo'](...at.get(k));
+      first = false;
+      const n = next.get(k);
+      next.delete(k);
+      k = n;
+    }
+    path.closePath();
+  }
+  return path;
 }
 
 // Places words from the most to the least common along a widening spiral, shrinking the type until the cloud fits.
 function layoutCloud(W) {
   const list = [...words.values()].sort((a, b) => b.n - a.n);
   const lo = list.at(-1).n, hi = list[0].n;
-  const narrow = W < 640, maxH = narrow ? Infinity : Math.max(270, Math.min(400, innerHeight * .42));
+  const narrow = W < 640, maxH = narrow ? Infinity : Math.max(270, Math.min(380, innerHeight * .35));
   let small = narrow ? 14.5 : 21, big = narrow ? 25 : 66, spots, top, bottom;
   for (;;) {
     list.forEach(w => { w.style.fontSize = small + (big - small) * Math.sqrt((w.n - lo) / (hi - lo)) + 'px'; });
@@ -131,7 +218,7 @@ function drawYears(years) {
     pick.onclick = () => { $('#year').value = +$('#year').value === y ? '' : y; draw(); };
     const col = el('div', { className: 'col' }, stack, pick);
     col.setAttribute('role', 'listitem');
-    col.style.setProperty('--n', ps.length < 4 ? 2 : 4);
+    col.style.setProperty('--n', Math.max(2, Math.ceil(ps.length / 3)));
     $('#years').append(col);
   });
 }
@@ -154,7 +241,7 @@ function focusOn(f) {
   const say = $('#say');
   if (project) say.textContent = `${project.title}, ${project.year}`;
   else if (topic) say.textContent = `${cap(topic)}: ${count(on.length)} ${span(on)}`;
-  else if (!filtered()) say.textContent = `${words.size} topics across ${all.length} projects`;
+  else if (!filtered()) say.textContent = `${words.size} topics across ${all.length} projects.` + (innerWidth > 700 ? ' The contours rise where topics have more projects.' : '');
   else say.textContent = shown.length ? `${[...picked].map(cap).join(' + ') || 'Selected'}: ${count(shown.length)} ${span(shown)}` : 'No projects match these filters';
 }
 
@@ -193,6 +280,7 @@ function draw() {
   if (!shown.length) $('#list').append(el('p', { className: 'empty', textContent: 'No projects match these filters. Try a broader search or clear the filters.' }));
   shown = sets.flatMap(s => s[1]); // the viewer steps through projects in page order
   focusOn(null);
+  raise();
   const params = new URLSearchParams([...picked].map(t => ['topic', t]));
   if (y) params.set('year', y);
   history.replaceState(null, '', location.pathname + (params.size ? '?' + params : '') + location.hash);

@@ -8,13 +8,14 @@
 <link rel="icon" href="img/brand/geosocial-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400..900&display=swap">
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <a class="skip" href="#gallery">Skip to the gallery</a>
 <header class="bar">
   <a class="iowa" href="https://uiowa.edu"><img src="img/brand/iowa.png" alt="University of Iowa" width="1040" height="302"></a>
+  <a class="name" href="#topics">SEES 3540</a>
   <nav aria-label="Primary">
     <a href="#topics">Topics</a>
     <a href="#gallery">Projects</a>
@@ -26,10 +27,11 @@
 
 <main>
 <section class="hero" id="topics" aria-label="Explore by topic and year">
+  <canvas class="land" id="land" aria-hidden="true"></canvas>
   <svg class="links" id="links" aria-hidden="true"></svg>
   <div class="intro">
-    <h1>Geographic Visualization</h1>
-    <p>Maps by students in SEES 3540 at the University of Iowa. Choose a topic to see its projects through time.</p>
+    <h1><span>SEES 3540</span> Geographic Visualization</h1>
+    <p>Maps made by students at the University of Iowa. Choose a topic to see its projects through time.</p>
   </div>
   <div class="cloud" id="cloud" role="group" aria-label="Topics. Larger words have more projects."></div>
   <div class="say">
@@ -42,7 +44,7 @@
 
 <section class="featured" id="featured" aria-labelledby="f-title">
   <h2 id="f-title">Featured maps</h2>
-  <p>Chosen for a clear question, a map type that suits the data and a design that reads well, with a balance of years and themes. <a href="https://github.com/geog3540/geog3540.github.io/blob/main/EVALUATION.md">How maps are chosen</a></p>
+  <p>Six final projects selected by the course instructor. <a href="https://github.com/geog3540/geog3540.github.io/blob/main/EVALUATION.md">How maps are evaluated</a></p>
   <div class="row" id="f-row"></div>
 </section>
 

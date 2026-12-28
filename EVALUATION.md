@@ -20,14 +20,16 @@ Two raters should score the maps separately. Average the two totals, and look ag
 
 ## Choosing featured maps
 
-A map can be featured when it is a final project, its project link works, and it scores 65 or more. Start from the highest score and apply these limits, so that the section represents the course and not only its strongest year:
+**The instructor makes the final choice.** The current six maps are the instructor's selection. To change them, set or remove `"featured": true` on a project in `data/projects.json`.
 
-1. Feature nine maps, with one place reserved for the best-rated map from the first three years of the course (2019 to 2021).
+The rules below produce suggestions to choose from. A map can be suggested when it is a final project, its project link works, and it scores 65 or more. Start from the highest score and apply these limits, so that the section represents the course and not only its strongest year:
+
+1. Suggest nine maps, with one place reserved for the best-rated map from the first three years of the course (2019 to 2021).
 2. Use no more than two from the same year and no more than two on the same theme.
 3. Use no more than three with the same main map type.
 4. Break ties in favor of a year, theme or map type that is not yet represented.
 
-`python tools/pick_featured.py` applies these rules to the two raters' files.
+`python tools/pick_featured.py` prints the suggestions from the two raters' files and leaves the instructor's selection alone. Add `--apply` to use the suggestions instead.
 
 Featured maps are shown without scores or ranks. Within each year, final projects come before course assignments, and higher-rated maps come first.
 
@@ -36,9 +38,9 @@ Featured maps are shown without scores or ranks. Within each year, final project
 ## Design principles for the page
 
 1. **Topics first, time always visible.** The page opens with a word cloud of topics. The year timeline sits directly below it and responds to every topic.
-2. **Every word leads to maps.** A topic is listed only if at least two projects use it. Word size shows the number of projects and nothing else.
+2. **Every word leads to maps.** A topic is listed only if at least two projects use it. Word size shows the number of projects. The contours behind the words show the same number, counted again for each selection.
 3. **Stable positions.** Words and tiles never move when a reader makes a selection. They only brighten or dim, so the reader keeps their place.
-4. **Maps carry the color.** The page itself is black, white and one gold. Gold always means "selected" or "act here".
-5. **Prominence is earned and shared.** Size and position follow the evaluation above, balanced across years, themes and map types.
+4. **Maps carry the color.** The page itself is deep blue, white and one gold. Outside the course title and the logos, gold means "selected" or "act here".
+5. **Prominence is earned and shared.** Featured maps are chosen by the instructor, informed by the evaluation above.
 6. **Show the whole map.** Snapshots are never cropped in the gallery, because legends and extents are part of the map.
 7. **Nothing depends on hovering or color alone.** Every topic, year and map can be reached by keyboard and touch, and selections are also stated in text.
