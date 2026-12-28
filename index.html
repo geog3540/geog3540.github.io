@@ -16,6 +16,7 @@
 <header class="bar">
   <a class="iowa" href="https://uiowa.edu"><img src="img/brand/iowa.png" alt="University of Iowa" width="1040" height="302"></a>
   <nav aria-label="Primary">
+    <a href="#topics">Topics</a>
     <a href="#gallery">Projects</a>
     <a href="#portfolios">Portfolios</a>
     <a href="#course">Course</a>
@@ -24,22 +25,35 @@
 </header>
 
 <main>
-<section class="hero">
+<section class="hero" id="topics" aria-label="Explore by topic and year">
+  <svg class="links" id="links" aria-hidden="true"></svg>
   <div class="intro">
     <h1>Geographic Visualization</h1>
-    <p>Maps by students in SEES 3540 at the University of Iowa, mostly final projects. Each tile is one project, stacked by the spring it was made.</p>
+    <p>Maps by students in SEES 3540 at the University of Iowa. Choose a topic to see its projects through time.</p>
+  </div>
+  <div class="cloud" id="cloud" role="group" aria-label="Topics. Larger words have more projects."></div>
+  <div class="say">
+    <p id="say" role="status"></p>
+    <a href="#gallery" id="see" hidden>See the maps</a>
+    <button type="button" id="undo" hidden>Clear</button>
   </div>
   <div class="years" id="years" role="list" aria-label="Projects by year"></div>
-  <p class="readout" id="readout" aria-hidden="true"></p>
 </section>
 
-<section class="gallery" id="gallery" aria-label="Projects">
+<section class="featured" id="featured" aria-labelledby="f-title">
+  <h2 id="f-title">Featured maps</h2>
+  <p>Chosen for a clear question, a map type that suits the data and a design that reads well, with a balance of years and themes. <a href="https://github.com/geog3540/geog3540.github.io/blob/main/EVALUATION.md">How maps are chosen</a></p>
+  <div class="row" id="f-row"></div>
+</section>
+
+<section class="gallery" id="gallery" aria-label="All projects">
   <form class="filters" id="filters" role="search">
-    <label class="find"><span>Search</span><input type="search" id="q" placeholder="Title, initials or place" autocomplete="off"></label>
+    <label class="find"><span>Search</span><input type="search" id="q" placeholder="Title, topic or place" autocomplete="off"></label>
     <label><span>Year</span><select id="year"><option value="">All years</option></select></label>
-    <label><span>Theme</span><select id="theme"><option value="">All themes</option></select></label>
     <label><span>Map type</span><select id="technique"><option value="">All map types</option></select></label>
-    <p class="count" id="count" role="status"></p>
+    <label><span>Group by</span><select id="group"><option value="year">Year</option><option value="theme">Theme</option></select></label>
+    <div class="chips" id="chips"></div>
+    <p class="count" id="count"></p>
     <button type="reset" id="clear" hidden>Clear filters</button>
   </form>
   <div id="list"></div>
@@ -83,6 +97,8 @@
       <h2 id="v-title"></h2>
       <p id="v-blurb"></p>
       <p><a class="go" id="v-go" target="_blank" rel="noopener">Open the project</a></p>
+      <h3>Topics</h3>
+      <div class="chips" id="v-topics"></div>
       <h3 id="v-who"></h3>
       <ul id="v-people"></ul>
       <dl id="v-facts"></dl>
