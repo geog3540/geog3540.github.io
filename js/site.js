@@ -1,5 +1,5 @@
 // Renders the gallery from data/projects.json. To add a project, add a record there and
-// its three images in img/full, img/card and img/tile (see README).
+// its images in img/full, img/card and img/tile (see README).
 const $ = s => document.querySelector(s);
 const el = (tag, props = {}, ...kids) => {
   const n = Object.assign(document.createElement(tag), props);
@@ -35,7 +35,7 @@ function start(d) {
   drawPeople(d.students);
   d.templates.forEach(t => $('#templates').append(el('li', {}, el('a', { href: t.url, textContent: t.title }))));
   const params = new URLSearchParams(location.search);
-  params.getAll('topic').filter(t => words.has(t)).forEach(t => picked.add(t));
+  params.getAll('topic').filter(t => all.some(p => p.topics.includes(t))).forEach(t => picked.add(t));
   if (years.includes(+params.get('year'))) $('#year').value = params.get('year');
   draw();
   $('#filters').addEventListener('input', draw);
@@ -48,14 +48,16 @@ function start(d) {
 
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const fill = (sel, values) => values.forEach(v => $(sel).append(new Option(cap(String(v)), v)));
-const count = n => n + (n === 1 ? ' project' : ' projects');
+const count = n => n + (n === 1 ? ' map' : ' maps');
 const span = ps => { const y = ps.map(p => p.year), a = Math.min(...y), b = Math.max(...y); return a === b ? `in ${a}` : `from ${a} to ${b}`; };
 
 // ---- word cloud ----
 function drawCloud() {
   const n = new Map();
   all.forEach(p => p.topics.forEach(t => n.set(t, (n.get(t) || 0) + 1)));
-  [...n].filter(x => x[1] > 1).sort((a, b) => a[0].localeCompare(b[0])).forEach(([t, c]) => {
+  // the smallest count that keeps the cloud to about 60 words, and never a topic with a single map
+  const least = Math.max(2, [...n.values()].sort((a, b) => b - a)[60] + 1 || 2);
+  [...n].filter(x => x[1] >= least).sort((a, b) => a[0].localeCompare(b[0])).forEach(([t, c]) => {
     const w = el('button', { type: 'button', className: 'word', textContent: cap(t), ariaLabel: `${cap(t)}, ${count(c)}` });
     w.n = c;
     w.onclick = () => pickTopic(t);
@@ -200,25 +202,40 @@ function pickTopic(t) {
 
 // ---- timeline ----
 const tiles = new Map();
+const SHEET = 12; // tiles per row in img/tile/<year>.webp, in id order (tools/make_images.py)
+const byId = (a, b) => a.localeCompare(b, 'en', { numeric: true });
+// Shows a larger picture of the map under the pointer, just above its tile.
+function peek(p, a) {
+  const box = $('#peek');
+  box.hidden = !p;
+  if (!p) return;
+  const hero = $('.hero').getBoundingClientRect(), r = a.getBoundingClientRect(), w = 230;
+  box.replaceChildren(el('img', { src: `img/card/${p.id}.webp`, alt: '', width: p.w, height: p.h }), el('b', { textContent: p.title }));
+  box.style.left = Math.max(8, Math.min(hero.width - w - 8, r.left + r.width / 2 - hero.left - w / 2)) + 'px';
+  box.style.bottom = hero.bottom - r.top + 8 + 'px';
+}
 function drawYears(years) {
   years.forEach(y => {
     const ps = all.filter(p => p.year === y);
     const stack = el('div', { className: 'stack' });
+    const spot = new Map(ps.map(p => p.id).sort(byId).map((id, i) => [id, i])), rows = Math.ceil(ps.length / SHEET);
     ps.forEach(p => {
-      const a = el('a', { href: '#' + p.id, ariaLabel: `${p.title}, ${names(p)}, ${y}` },
-        el('img', { src: `img/tile/${p.id}.webp`, alt: '', width: 120, height: 120 }));
-      a.onmouseenter = a.onfocus = () => focusOn({ project: p });
-      a.onmouseleave = a.onblur = () => focusOn(null);
+      const a = el('a', { href: '#' + p.id, className: p.final ? '' : 'minor', ariaLabel: `${p.title}, ${names(p)}, ${y}` }), i = spot.get(p.id);
+      a.style.backgroundImage = `url(img/tile/${y}.webp)`;
+      a.style.backgroundSize = `${SHEET * 100}% ${rows * 100}%`;
+      a.style.backgroundPosition = `${i % SHEET / (SHEET - 1) * 100}% ${rows > 1 ? Math.floor(i / SHEET) / (rows - 1) * 100 : 0}%`;
+      a.onmouseenter = a.onfocus = () => { focusOn({ project: p }); peek(p, a); };
+      a.onmouseleave = a.onblur = () => { focusOn(null); peek(null); };
       tiles.set(p, a);
       stack.append(a);
     });
-    const pick = el('button', { type: 'button', ariaLabel: `${y}, ${count(ps.length)}` },
-      el('b', { textContent: y }), el('span', { textContent: ps.length + (ps.length === 1 ? ' map' : ' maps') }));
+    const pick = el('button', { type: 'button' }, el('b', { textContent: y }));
     pick.dataset.year = y;
     pick.onclick = () => { $('#year').value = +$('#year').value === y ? '' : y; draw(); };
     const col = el('div', { className: 'col' }, stack, pick);
     col.setAttribute('role', 'listitem');
-    col.style.setProperty('--n', Math.max(2, Math.ceil(ps.length / 3)));
+    // a final project covers four cells, any other map one
+    col.style.setProperty('--n', Math.max(4, Math.ceil(ps.reduce((n, p) => n + (p.final ? 4 : 1), 0) / 11 / 2) * 2));
     $('#years').append(col);
   });
 }
@@ -236,13 +253,15 @@ function focusOn(f) {
     w.classList.toggle('hot', !!project && project.topics.includes(t));
     w.setAttribute('aria-pressed', picked.has(t));
   });
-  const from = project ? project.topics.filter(t => words.has(t)) : topic ? [topic] : [...picked];
+  const from = project ? project.topics.filter(t => words.has(t)) : topic ? [topic] : [...picked].filter(t => words.has(t));
   drawLinks(from, from.length ? on : []);
   const say = $('#say');
   if (project) say.textContent = `${project.title}, ${project.year}`;
   else if (topic) say.textContent = `${cap(topic)}: ${count(on.length)} ${span(on)}`;
-  else if (!filtered()) say.textContent = `${words.size} topics across ${all.length} projects.` + (innerWidth > 700 ? ' The contours rise where topics have more projects.' : '');
-  else say.textContent = shown.length ? `${[...picked].map(cap).join(' + ') || 'Selected'}: ${count(shown.length)} ${span(shown)}` : 'No projects match these filters';
+  else if (!filtered()) say.textContent = `${words.size} topics across ${all.length} maps.` + (innerWidth > 700 ? ' The contours rise where topics have more maps.' : '');
+  else if (!shown.length) say.textContent = 'No maps match these filters';
+  else if (onlyYear()) say.textContent = `Maps from ${$('#year').value}`;
+  else say.textContent = `${[...picked].map(cap).join(' + ') || 'Selected'}: ${count(shown.length)} ${span(shown)}`;
 }
 
 function drawLinks(topics, ps) {
@@ -256,29 +275,46 @@ function drawLinks(topics, ps) {
       return `M${x1},${y1}C${x1},${m} ${x2},${m} ${x2},${y2}`;
     });
   }).join('');
+  $('#links').style.strokeOpacity = Math.max(.18, Math.min(.8, 14 / (topics.length * ps.length || 1)));
   $('#links').innerHTML = d ? `<path d="${d}"/>` : '';
 }
 
 // ---- gallery ----
+const onlyYear = () => $('#year').value && !picked.size && !$('#q').value.trim() && !$('#technique').value;
 const filtered = () => picked.size || $('#q').value.trim() || $('#year').value || $('#technique').value;
+const FEW = innerWidth < 700 ? 9 : 18; // course maps shown per group before "Show all"
 function draw() {
   const q = $('#q').value.trim().toLowerCase(), y = $('#year').value, m = $('#technique').value, by = $('#group').value;
   shown = all.filter(p => (!y || p.year === +y) && (!m || p.technique.includes(m)) && [...picked].every(t => p.topics.includes(t)) &&
     (!q || [p.title, p.blurb, p.place, p.theme, ...p.topics, names(p)].join(' ').toLowerCase().includes(q)));
   const any = !!filtered();
-  $('#count').textContent = any ? `${shown.length} of ${all.length} projects` : `${all.length} projects`;
+  $('#count').textContent = onlyYear() ? '' : any ? `${shown.length} of ${all.length} maps` : `${all.length} maps`;
   $('#clear').hidden = $('#undo').hidden = !any;
   $('#see').hidden = !any || !shown.length;
   $('#featured').hidden = any;
+  $('.hero').classList.toggle('filtered', any);
   document.querySelectorAll('.col>button').forEach(b => b.setAttribute('aria-pressed', b.dataset.year === y));
   $('#chips').replaceChildren(...[...picked].map(t => el('button', { type: 'button', textContent: cap(t) + ' \u00d7', ariaLabel: `Remove topic ${t}`, onclick: () => pickTopic(t) })));
   const groups = [...new Set(shown.map(p => p[by]))].sort(by === 'year' ? (a, b) => b - a : undefined);
   const sets = groups.map(g => [g, shown.filter(p => p[by] === g).sort((a, b) => by === 'year' ? 0 : b.year - a.year)]);
-  $('#list').replaceChildren(...sets.map(([g, ps]) => el('section', { className: 'cohort' },
-    el('h2', {}, by === 'year' ? 'Spring ' + g : g, el('span', { textContent: count(ps.length) })),
-    el('div', { className: 'row' }, ...ps.map(p => card(p, false, by !== 'year'))))));
-  if (!shown.length) $('#list').append(el('p', { className: 'empty', textContent: 'No projects match these filters. Try a broader search or clear the filters.' }));
-  shown = sets.flatMap(s => s[1]); // the viewer steps through projects in page order
+  $('#list').replaceChildren(...sets.map(([g, ps]) => {
+    const finals = ps.filter(p => p.final), rest = ps.filter(p => !p.final), dated = by !== 'year';
+    const s = el('section', { className: 'cohort' }, el('h2', { textContent: dated ? g : 'Spring ' + g }));
+    if (finals.length) s.append(el('div', { className: 'row' }, ...finals.map(p => card(p, false, dated))));
+    if (rest.length) {
+      const row = el('div', { className: 'row minor' }), few = any || rest.length <= FEW + 4 ? rest.length : FEW;
+      row.append(...rest.slice(0, few).map(p => card(p, false, dated)));
+      s.append(el('h3', { textContent: 'Course maps' }), row);
+      if (few < rest.length) {
+        const more = el('button', { type: 'button', className: 'more', textContent: `Show all course maps: ${g}` });
+        more.onclick = () => { const next = rest.slice(few).map(p => card(p, false, dated)); row.append(...next); more.remove(); next[0].querySelector('a').focus(); };
+        s.append(more);
+      }
+    }
+    return s;
+  }));
+  if (!shown.length) $('#list').append(el('p', { className: 'empty', textContent: 'No maps match these filters. Try a broader search or clear the filters.' }));
+  shown = sets.flatMap(([, ps]) => [...ps.filter(p => p.final), ...ps.filter(p => !p.final)]); // the viewer steps through projects in page order
   focusOn(null);
   raise();
   const params = new URLSearchParams([...picked].map(t => ['topic', t]));
@@ -317,6 +353,7 @@ function route() {
   $('#v-blurb').textContent = p.blurb;
   const go = $('#v-go');
   go.hidden = !p.url;
+  go.textContent = p.final ? 'Open the project' : 'Open the map';
   if (p.url) go.href = p.url;
   $('#v-topics').replaceChildren(...p.topics.map(t => el('button', { type: 'button', textContent: cap(t), onclick: () => {
     view.close();
@@ -325,7 +362,7 @@ function route() {
   } })));
   $('#v-who').textContent = p.people.length > 1 ? 'Team portfolios' : 'Student portfolio';
   $('#v-people').replaceChildren(...p.people.map(personItem));
-  $('#v-facts').replaceChildren(...[['Type', p.final ? 'Final project' : 'Course assignment'], ['Place', p.place], ['Theme', p.theme], ['Map type', p.technique.join(', ')]]
+  $('#v-facts').replaceChildren(...[['Type', p.final ? 'Final project' : 'Course map'], ['Place', p.place], ['Theme', p.theme], ['Map type', p.technique.join(', ')]]
     .filter(f => f[1]).flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })]));
   if (!view.open) view.showModal();
   view.scrollTop = 0;

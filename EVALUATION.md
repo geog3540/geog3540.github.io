@@ -31,14 +31,14 @@ The rules below produce suggestions to choose from. A map can be suggested when 
 
 `python tools/pick_featured.py` prints the suggestions from the two raters' files and leaves the instructor's selection alone. Add `--apply` to use the suggestions instead.
 
-Featured maps are shown without scores or ranks. Within each year, final projects come before course assignments, and higher-rated maps come first.
+Featured maps are shown without scores or ranks. Within each year, final projects come first and appear larger; maps made during the course follow at a smaller size.
 
 **Keep scores private.** They are assessments of student work. Save them in `review/`, which Git ignores, and never add them to `data/projects.json`.
 
 ## Design principles for the page
 
 1. **Topics first, time always visible.** The page opens with a word cloud of topics. The year timeline sits directly below it and responds to every topic.
-2. **Every word leads to maps.** A topic is listed only if at least two projects use it. Word size shows the number of projects. The contours behind the words show the same number, counted again for each selection.
+2. **Every word leads to maps.** The cloud lists the 60 or so most common topics; the rest can be found by search. Word size shows the number of maps. The contours behind the words show the same number, counted again for each selection.
 3. **Stable positions.** Words and tiles never move when a reader makes a selection. They only brighten or dim, so the reader keeps their place.
 4. **Maps carry the color.** The page itself is deep blue, white and one gold. Outside the course title and the logos, gold means "selected" or "act here".
 5. **Prominence is earned and shared.** Featured maps are chosen by the instructor, informed by the evaluation above.

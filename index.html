@@ -18,7 +18,7 @@
   <a class="name" href="#topics">SEES 3540</a>
   <nav aria-label="Primary">
     <a href="#topics">Topics</a>
-    <a href="#gallery">Projects</a>
+    <a href="#gallery">Maps</a>
     <a href="#portfolios">Portfolios</a>
     <a href="#course">Course</a>
   </nav>
@@ -31,15 +31,16 @@
   <svg class="links" id="links" aria-hidden="true"></svg>
   <div class="intro">
     <h1><span>SEES 3540</span> Geographic Visualization</h1>
-    <p>Maps made by students at the University of Iowa. Choose a topic to see its projects through time.</p>
+    <p>Maps made by students at the University of Iowa. Choose a topic to see its maps through time.</p>
   </div>
-  <div class="cloud" id="cloud" role="group" aria-label="Topics. Larger words have more projects."></div>
+  <div class="cloud" id="cloud" role="group" aria-label="Topics. Larger words have more maps."></div>
   <div class="say">
     <p id="say" role="status"></p>
     <a href="#gallery" id="see" hidden>See the maps</a>
     <button type="button" id="undo" hidden>Clear</button>
   </div>
-  <div class="years" id="years" role="list" aria-label="Projects by year"></div>
+  <div class="years" id="years" role="list" aria-label="Maps by year"></div>
+  <div class="peek" id="peek" aria-hidden="true" hidden></div>
 </section>
 
 <section class="featured" id="featured" aria-labelledby="f-title">
@@ -48,7 +49,7 @@
   <div class="row" id="f-row"></div>
 </section>
 
-<section class="gallery" id="gallery" aria-label="All projects">
+<section class="gallery" id="gallery" aria-label="All maps">
   <form class="filters" id="filters" role="search">
     <label class="find"><span>Search</span><input type="search" id="q" placeholder="Title, topic or place" autocomplete="off"></label>
     <label><span>Year</span><select id="year"><option value="">All years</option></select></label>

@@ -21,7 +21,9 @@ def totals(path):
 a, b = totals('review/rater-a.csv'), totals('review/rater-b.csv')
 data = json.load(open('data/projects.json', encoding='utf8'))
 projects = data['projects']
-mean = {p['id']: (a[p['id']] + b[p['id']]) / 2 for p in projects}
+# maps without scores (most course maps) keep their order after the rated ones
+rated = a.keys() & b.keys()
+mean = {p['id']: (a[p['id']] + b[p['id']]) / 2 if p['id'] in rated else -1 for p in projects}
 year, theme, kind, chosen = Counter(), Counter(), Counter(), set()
 pool = [p for p in projects if p['final'] and p['url'] and mean[p['id']] >= PASS]
 early = min(p['year'] for p in projects) + 2
@@ -44,13 +46,13 @@ if '--apply' in sys.argv:
             p['featured'] = True
 chosen = {p['id'] for p in projects if p.get('featured')}
 print('Featured: ', *sorted(chosen))
-projects.sort(key=lambda p: (p['year'], not p['final'], -mean[p['id']], p['id']))
+projects.sort(key=lambda p: (p['year'], not p['final'], -mean[p['id']]))
 rows = lambda r: ',\n'.join(json.dumps(i, ensure_ascii=False) for i in r)
 with open('data/projects.json', 'w', encoding='utf8', newline='\n') as f:
     f.write('{' + ',\n'.join(f'"{k}":[\n{rows(v)}\n]' for k, v in data.items()) + '}\n')
 with open('review/scores.csv', 'w', encoding='utf8', newline='') as f:
     w = csv.writer(f)
     w.writerow(['id', 'title', 'rater_a', 'rater_b', 'mean', 'recheck', 'featured'])
-    for p in sorted(projects, key=lambda p: -mean[p['id']]):
+    for p in sorted((p for p in projects if p['id'] in rated), key=lambda p: -mean[p['id']]):
         i = p['id']
         w.writerow([i, p['title'], a[i], b[i], mean[i], 'yes' if abs(a[i] - b[i]) > 15 else '', 'yes' if i in chosen else ''])
