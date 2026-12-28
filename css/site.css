@@ -31,8 +31,8 @@ h1 span{display:block;color:var(--gold)}
 .intro p{margin:14px 0 0;max-width:40ch;font-size:1.2rem;line-height:1.4}
 .links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:var(--gold);stroke-width:1.5;stroke-opacity:.8}
 .cloud{position:relative;margin:22px 0 8px}
-.word{position:absolute;left:0;top:0;padding:.14em 8px 0;border:0;border-radius:4px;background:none;color:#fff;font-weight:750;letter-spacing:-.015em;line-height:1.1;white-space:nowrap;cursor:pointer;transition:color .15s,background-color .15s}
-.word.off{color:#7f9ca7;font-weight:500}
+.word{position:absolute;left:0;top:0;padding:.14em 8px 0;border:0;border-radius:4px;background:none;color:#fff;font-weight:400;letter-spacing:-.005em;line-height:1.1;white-space:nowrap;cursor:pointer;transition:color .15s,background-color .15s}
+.word.off{color:#7f9ca7;font-weight:300}
 .word:hover,.word.hot{background:#fff;color:var(--deep)}
 .word[aria-pressed=true]{background:var(--gold);color:#000}
 .say{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-height:46px}
@@ -90,7 +90,8 @@ button{font:inherit}
 .minor .card{--h:96px}
 .minor .card h3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-top:6px;font-size:.84rem;font-weight:600;line-height:1.25}
 .minor .card p{font-size:.8rem}
-.row.minor{gap:18px 14px;margin-top:12px}
+.row.minor,.row.flows{gap:18px 14px;margin-top:12px}
+.flows .card{--h:165px}
 .card p{margin:0;color:var(--soft);font-size:.875rem;line-height:1.4}
 .featured .card{--h:300px}
 .featured .card h3{font-size:1.3rem;font-weight:800}

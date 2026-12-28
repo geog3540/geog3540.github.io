@@ -107,7 +107,7 @@ function raise(now) {
     LEVELS.forEach((level, k) => {
       const path = contour(z, nx, ny, level), t = k / (LEVELS.length - 1);
       g.fillStyle = `rgb(${9 + 12 * t},${40 + 60 * t},${54 + 62 * t})`;
-      g.strokeStyle = `rgba(150,214,222,${.3 + .2 * t})`;
+      g.strokeStyle = `rgba(150,214,222,${.5 + .2 * t})`;
       g.fill(path, 'evenodd');
       g.stroke(path);
     });
@@ -282,6 +282,7 @@ function drawLinks(topics, ps) {
 // ---- gallery ----
 const onlyYear = () => $('#year').value && !picked.size && !$('#q').value.trim() && !$('#technique').value;
 const filtered = () => picked.size || $('#q').value.trim() || $('#year').value || $('#technique').value;
+const isFlow = p => !p.final && p.technique.includes('flow map'); // flow maps made during the course get their own row
 const FEW = innerWidth < 700 ? 9 : 18; // course maps shown per group before "Show all"
 function draw() {
   const q = $('#q').value.trim().toLowerCase(), y = $('#year').value, m = $('#technique').value, by = $('#group').value;
@@ -298,15 +299,16 @@ function draw() {
   const groups = [...new Set(shown.map(p => p[by]))].sort(by === 'year' ? (a, b) => b - a : undefined);
   const sets = groups.map(g => [g, shown.filter(p => p[by] === g).sort((a, b) => by === 'year' ? 0 : b.year - a.year)]);
   $('#list').replaceChildren(...sets.map(([g, ps]) => {
-    const finals = ps.filter(p => p.final), rest = ps.filter(p => !p.final), dated = by !== 'year';
+    const finals = ps.filter(p => p.final), flows = ps.filter(isFlow), rest = ps.filter(p => !p.final && !isFlow(p)), dated = by !== 'year';
     const s = el('section', { className: 'cohort' }, el('h2', { textContent: dated ? g : 'Spring ' + g }));
     if (finals.length) s.append(el('div', { className: 'row' }, ...finals.map(p => card(p, false, dated))));
+    if (flows.length) s.append(el('h3', { textContent: 'Flow maps' }), el('div', { className: 'row flows' }, ...flows.map(p => card(p, false, dated))));
     if (rest.length) {
       const row = el('div', { className: 'row minor' }), few = any || rest.length <= FEW + 4 ? rest.length : FEW;
       row.append(...rest.slice(0, few).map(p => card(p, false, dated)));
-      s.append(el('h3', { textContent: 'Course maps' }), row);
+      s.append(el('h3', { textContent: flows.length ? 'Other course maps' : 'Course maps' }), row);
       if (few < rest.length) {
-        const more = el('button', { type: 'button', className: 'more', textContent: `Show all course maps: ${g}` });
+        const more = el('button', { type: 'button', className: 'more', textContent: `Show all other course maps: ${g}` });
         more.onclick = () => { const next = rest.slice(few).map(p => card(p, false, dated)); row.append(...next); more.remove(); next[0].querySelector('a').focus(); };
         s.append(more);
       }
@@ -314,7 +316,7 @@ function draw() {
     return s;
   }));
   if (!shown.length) $('#list').append(el('p', { className: 'empty', textContent: 'No maps match these filters. Try a broader search or clear the filters.' }));
-  shown = sets.flatMap(([, ps]) => [...ps.filter(p => p.final), ...ps.filter(p => !p.final)]); // the viewer steps through projects in page order
+  shown = sets.flatMap(([, ps]) => [...ps.filter(p => p.final), ...ps.filter(isFlow), ...ps.filter(p => !p.final && !isFlow(p))]); // the viewer steps through projects in page order
   focusOn(null);
   raise();
   const params = new URLSearchParams([...picked].map(t => ['topic', t]));
