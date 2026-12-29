@@ -113,6 +113,8 @@ button{font:inherit}
 .course p{max-width:62ch}
 .course ul{padding:0;list-style:none}
 .course li{padding:5px 0}
+.course h3{margin-top:28px;font-size:1.15rem}.course>div>h3:first-child{margin-top:6px}
+.course .dots{margin:10px 0 0;padding-left:1.3em}.course ul.dots{list-style:disc;max-width:62ch}.course ol.dots{list-style:decimal}.course .dots li{padding:2px 0}.course dl{margin-top:10px;justify-content:start}
 footer{display:flex;flex-wrap:wrap;align-items:center;gap:20px 36px;padding:32px var(--gut);background:var(--deep);color:#d5d7d8}
 footer .iowa img{height:34px;width:auto}
 footer .lab img{height:44px;width:auto}
