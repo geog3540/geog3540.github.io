@@ -26,7 +26,7 @@ h2{font-size:2rem;font-weight:800;letter-spacing:-.015em}
 .hero{position:relative;isolation:isolate;overflow:hidden;background:var(--deep);color:#fff;padding:12px var(--gut) 20px;scroll-margin-top:var(--bar)}
 .land{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .intro{position:relative}
-h1{font-size:clamp(2.6rem,7.2vw,8.2rem);font-weight:900;line-height:.98;letter-spacing:-.035em}
+h1{font-size:clamp(2.3rem,5.8vw,6.6rem);font-weight:900;line-height:.98;letter-spacing:-.035em}
 h1 span{display:block;color:var(--gold)}
 .intro p{margin:14px 0 0;max-width:40ch;font-size:1.2rem;line-height:1.4}
 .links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:var(--gold);stroke-width:1.5;stroke-opacity:.8}
@@ -94,8 +94,9 @@ button{font:inherit}
 .flows .card{--h:165px}
 .card p{margin:0;color:var(--soft);font-size:.875rem;line-height:1.4}
 .featured .row{container-type:inline-size}
-/* three cards to a row at any desktop width */
+/* rows of three at any desktop width, with a row of two larger cards at the start, middle and end */
 .featured .card{--h:calc((100cqw - 32px)*.19)}
+.featured .card:nth-child(11n+1),.featured .card:nth-child(11n+2){--h:calc((100cqw - 16px)*.27)}
 .featured .card h3{font-size:1.3rem;font-weight:800}
 .featured .card p{font-size:1rem}
 .featured .card .about{color:var(--ink);margin-top:6px;max-width:60ch}

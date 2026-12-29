@@ -31,7 +31,7 @@ function start(d) {
   drawYears(years);
   fill('#year', [...years].reverse());
   fill('#technique', [...new Set(all.flatMap(p => p.technique))].sort());
-  all.filter(p => p.featured).sort((a, b) => b.year - a.year).forEach(p => $('#f-row').append(card(p, true)));
+  all.filter(p => p.featured).sort((a, b) => a.featured - b.featured).forEach(p => $('#f-row').append(card(p, true)));
   drawPeople(d.students);
   d.templates.forEach(t => $('#templates').append(el('li', {}, el('a', { href: t.url, textContent: t.title }))));
   const params = new URLSearchParams(location.search);
@@ -165,7 +165,7 @@ function layoutCloud(W) {
   const list = [...words.values()].sort((a, b) => b.n - a.n);
   const lo = list.at(-1).n, hi = list[0].n;
   const narrow = W < 640, maxH = narrow ? Infinity : Math.max(270, Math.min(380, innerHeight * .35));
-  let small = narrow ? 14.5 : 21, big = narrow ? 25 : 66, spots, top, bottom;
+  let small = narrow ? 14 : 17, big = narrow ? 22 : 44, spots, top, bottom;
   for (;;) {
     list.forEach(w => { w.style.fontSize = small + (big - small) * Math.sqrt((w.n - lo) / (hi - lo)) + 'px'; });
     const size = list.map(w => [w.offsetWidth, w.offsetHeight]);

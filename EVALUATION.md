@@ -20,7 +20,9 @@ Two raters should score the maps separately. Average the two totals, and look ag
 
 ## Choosing featured maps
 
-**The instructor makes the final choice.** The current nine maps are the instructor's selection. To change them, set or remove `"featured": true` on a project in `data/projects.json`.
+**The instructor makes the final choice.** The current maps are the instructor's selection. To change them, set or remove `"featured"` on a project in `data/projects.json`. Its number is the position on the page, starting at 1.
+
+**Order for variety.** Rows of three alternate with a row of two larger maps at the start, middle and end. Each row mixes subjects, places and map types, so that similar maps (such as two flow maps of migration or two maps of water quality) are not side by side and each card looks different from its neighbors.
 
 The rules below produce suggestions to choose from. A map can be suggested when it is a final project, its project link works, and it scores 65 or more. Start from the highest score and apply these limits, so that the section represents the course and not only its strongest year:
 

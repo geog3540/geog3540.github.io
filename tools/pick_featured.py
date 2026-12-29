@@ -43,7 +43,7 @@ if '--apply' in sys.argv:
     for p in projects:
         p.pop('featured', None)
         if p['id'] in chosen:
-            p['featured'] = True
+            p['featured'] = sorted(chosen).index(p['id']) + 1
 chosen = {p['id'] for p in projects if p.get('featured')}
 print('Featured: ', *sorted(chosen))
 projects.sort(key=lambda p: (p['year'], not p['final'], -mean[p['id']]))

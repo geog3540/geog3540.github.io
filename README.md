@@ -17,7 +17,7 @@ New years, themes and map types appear in the filters automatically.
 
 ## Choose the featured maps
 
-[EVALUATION.md](EVALUATION.md) has the map evaluation criteria, the selection rules and the page's design principles. Set `"featured": true` on the projects to feature. For suggestions, put two raters' scores in `review/` (never committed) and run `python tools/pick_featured.py`.
+[EVALUATION.md](EVALUATION.md) has the map evaluation criteria, the selection rules and the page's design principles. Set `"featured"` to a number on the projects to feature; the number is the position on the page, starting at 1. For suggestions, put two raters' scores in `review/` (never committed) and run `python tools/pick_featured.py`.
 
 ## Remove or correct a student's work
 
