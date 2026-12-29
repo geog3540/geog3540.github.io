@@ -15,6 +15,8 @@ Students are shown by initials. Don't put full names in the data, project ids, i
 
 New years, themes and map types appear in the filters automatically.
 
+Use these map types in `"technique"`, so that the filter stays consistent: choropleth, proportional symbols (graduated symbols included), dot map, flow map, isarithmic, multivariate, coordinated views (linked maps and charts), small multiples, animated map, raster, cartogram, network, 3D map, story map, other. A flow map drawn over symbols or a choropleth is only a flow map. For a bivariate map or a self-organizing map, use multivariate and set `"method"` to "bivariate" or "self-organizing map".
+
 ## Choose the featured maps
 
 [EVALUATION.md](EVALUATION.md) has the map evaluation criteria, the selection rules and the page's design principles. Set `"featured"` to a number on the projects to feature; the number is the position on the page, starting at 1. For suggestions, put two raters' scores in `review/` (never committed) and run `python tools/pick_featured.py`.

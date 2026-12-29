@@ -282,12 +282,15 @@ function drawLinks(topics, ps) {
 // ---- gallery ----
 const onlyYear = () => $('#year').value && !picked.size && !$('#q').value.trim() && !$('#technique').value;
 const filtered = () => picked.size || $('#q').value.trim() || $('#year').value || $('#technique').value;
-const isFlow = p => !p.final && p.technique.includes('flow map'); // flow maps made during the course get their own row
+// these course maps get their own rows, shown in full
+const OWN = [['Flow maps', 'flow map'], ['Self-organizing maps', 'self-organizing map']];
+const types = p => p.technique.map(t => t === 'multivariate' && p.method ? `${t} (${p.method})` : t).join(', ');
+const rowOf = p => p.final ? -1 : OWN.findIndex(([, t]) => p.method === t || p.technique.includes(t));
 const FEW = innerWidth < 700 ? 9 : 18; // course maps shown per group before "Show all"
 function draw() {
   const q = $('#q').value.trim().toLowerCase(), y = $('#year').value, m = $('#technique').value, by = $('#group').value;
   shown = all.filter(p => (!y || p.year === +y) && (!m || p.technique.includes(m)) && [...picked].every(t => p.topics.includes(t)) &&
-    (!q || [p.title, p.blurb, p.place, p.theme, ...p.topics, names(p)].join(' ').toLowerCase().includes(q)));
+    (!q || [p.title, p.blurb, p.place, p.theme, types(p), ...p.topics, names(p)].join(' ').toLowerCase().includes(q)));
   const any = !!filtered();
   $('#count').textContent = onlyYear() ? '' : any ? `${shown.length} of ${all.length} maps` : `${all.length} maps`;
   $('#clear').hidden = $('#undo').hidden = !any;
@@ -299,14 +302,14 @@ function draw() {
   const groups = [...new Set(shown.map(p => p[by]))].sort(by === 'year' ? (a, b) => b - a : undefined);
   const sets = groups.map(g => [g, shown.filter(p => p[by] === g).sort((a, b) => by === 'year' ? 0 : b.year - a.year)]);
   $('#list').replaceChildren(...sets.map(([g, ps]) => {
-    const finals = ps.filter(p => p.final), flows = ps.filter(isFlow), rest = ps.filter(p => !p.final && !isFlow(p)), dated = by !== 'year';
+    const finals = ps.filter(p => p.final), own = OWN.map((_, i) => ps.filter(p => rowOf(p) === i)), rest = ps.filter(p => !p.final && rowOf(p) < 0), dated = by !== 'year';
     const s = el('section', { className: 'cohort' }, el('h2', { textContent: dated ? g : 'Spring ' + g }));
     if (finals.length) s.append(el('div', { className: 'row' }, ...finals.map(p => card(p, false, dated))));
-    if (flows.length) s.append(el('h3', { textContent: 'Flow maps' }), el('div', { className: 'row flows' }, ...flows.map(p => card(p, false, dated))));
+    own.forEach((maps, i) => { if (maps.length) s.append(el('h3', { textContent: OWN[i][0] }), el('div', { className: 'row flows' + (i ? ' soms' : '') }, ...maps.map(p => card(p, false, dated)))); });
     if (rest.length) {
       const row = el('div', { className: 'row minor' }), few = any || rest.length <= FEW + 4 ? rest.length : FEW;
       row.append(...rest.slice(0, few).map(p => card(p, false, dated)));
-      s.append(el('h3', { textContent: flows.length ? 'Other course maps' : 'Course maps' }), row);
+      s.append(el('h3', { textContent: own.flat().length ? 'Other course maps' : 'Course maps' }), row);
       if (few < rest.length) {
         const more = el('button', { type: 'button', className: 'more', textContent: `Show all other course maps: ${g}` });
         more.onclick = () => { const next = rest.slice(few).map(p => card(p, false, dated)); row.append(...next); more.remove(); next[0].querySelector('a').focus(); };
@@ -316,7 +319,7 @@ function draw() {
     return s;
   }));
   if (!shown.length) $('#list').append(el('p', { className: 'empty', textContent: 'No maps match these filters. Try a broader search or clear the filters.' }));
-  shown = sets.flatMap(([, ps]) => [...ps.filter(p => p.final), ...ps.filter(isFlow), ...ps.filter(p => !p.final && !isFlow(p))]); // the viewer steps through projects in page order
+  shown = sets.flatMap(([, ps]) => [...ps.filter(p => p.final), ...OWN.flatMap((_, i) => ps.filter(p => rowOf(p) === i)), ...ps.filter(p => !p.final && rowOf(p) < 0)]); // the viewer steps through projects in page order
   focusOn(null);
   raise();
   const params = new URLSearchParams([...picked].map(t => ['topic', t]));
@@ -364,7 +367,7 @@ function route() {
   } })));
   $('#v-who').textContent = p.people.length > 1 ? 'Team portfolios' : 'Student portfolio';
   $('#v-people').replaceChildren(...p.people.map(personItem));
-  $('#v-facts').replaceChildren(...[['Type', p.final ? 'Final project' : 'Course map'], ['Place', p.place], ['Theme', p.theme], ['Map type', p.technique.join(', ')]]
+  $('#v-facts').replaceChildren(...[['Type', p.final ? 'Final project' : 'Course map'], ['Place', p.place], ['Theme', p.theme], ['Map type', types(p)]]
     .filter(f => f[1]).flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })]));
   if (!view.open) view.showModal();
   view.scrollTop = 0;

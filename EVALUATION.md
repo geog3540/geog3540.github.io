@@ -13,7 +13,7 @@ Rate each criterion from 0 to 4: 0 absent, 1 weak, 2 adequate, 3 strong, 4 excel
 | Symbols, classes and color | 15 | Uses a color scheme that matches the data (sequential, diverging, qualitative or bivariate), readable classes, and distinct symbols with little overlap |
 | Visual hierarchy | 15 | Puts the data first, keeps the basemap and borders quiet, and fills the frame well |
 | Legend and labels | 10 | Can be read without the author: legend, units, meaningful names, no raw field names or stray values |
-| Depth | 10 | Goes beyond one plain map through comparison, linked charts, change over time, or an original method or dataset |
+| Depth | 10 | Goes beyond one plain map through comparison, coordinated views, change over time, or an original method or dataset |
 | Works as a snapshot | 10 | Reads clearly at gallery size, with no cropped content, blank areas or interface clutter |
 
 Two raters should score the maps separately. Average the two totals, and look again at any map where they differ by more than 15 points.
@@ -22,7 +22,7 @@ Two raters should score the maps separately. Average the two totals, and look ag
 
 **The instructor makes the final choice.** The current maps are the instructor's selection. To change them, set or remove `"featured"` on a project in `data/projects.json`. Its number is the position on the page, starting at 1.
 
-**Order for variety.** Rows of three alternate with a row of two larger maps at the start, middle and end. Each row mixes subjects, places and map types, so that similar maps (such as two flow maps of migration or two maps of water quality) are not side by side and each card looks different from its neighbors.
+**Order for variety.** Every three rows of three follow a row of two larger maps, and the last rows are filled evenly. Each row mixes subjects, places and map types, so that similar maps (such as two flow maps of migration or two maps of water quality) are not side by side and each card looks different from its neighbors.
 
 The rules below produce suggestions to choose from. A map can be suggested when it is a final project, its project link works, and it scores 65 or more. Start from the highest score and apply these limits, so that the section represents the course and not only its strongest year:
 
@@ -33,7 +33,7 @@ The rules below produce suggestions to choose from. A map can be suggested when 
 
 `python tools/pick_featured.py` prints the suggestions from the two raters' files and leaves the instructor's selection alone. Add `--apply` to use the suggestions instead.
 
-Featured maps are shown without scores or ranks. Within each year, final projects come first, then all flow maps, then the other maps made during the course at a smaller size.
+Featured maps are shown without scores or ranks. Within each year, final projects come first, then all flow maps, then the multivariate maps made with a self-organizing map (SOMVIS), then the other maps made during the course at a smaller size.
 
 **Keep scores private.** They are assessments of student work. Save them in `review/`, which Git ignores, and never add them to `data/projects.json`.
 
