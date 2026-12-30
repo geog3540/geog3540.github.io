@@ -97,7 +97,7 @@ button{font:inherit}
 .featured .row{container-type:inline-size}
 /* rows of three at any desktop width, with a row of two larger cards at the start, middle and end */
 .featured .card{--h:calc((100cqw - 32px)*.19)}
-.featured .card:nth-child(11n+1):not(:nth-last-child(3)),.featured .card:nth-child(11n+2):not(:nth-last-child(2)),.featured .card:nth-child(11n+3):nth-last-child(2),.featured .card:nth-child(11n+4):last-child{--h:calc((100cqw - 16px)*.27)}
+.featured .card:nth-child(11n+1):not(:nth-last-child(3)),.featured .card:nth-child(11n+2):not(:nth-last-child(2)),.featured .card:nth-child(11n+3):nth-last-child(2),.featured .card:nth-child(11n+4):last-child,.featured .card:nth-child(11n+6):nth-last-child(2),.featured .card:nth-child(11n+7):last-child{--h:calc((100cqw - 16px)*.27)}
 .featured .card h3{font-size:1.3rem;font-weight:800}
 .featured .card p{font-size:1rem}
 .featured .card .about{color:var(--ink);margin-top:6px;max-width:60ch}

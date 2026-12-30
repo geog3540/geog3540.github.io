@@ -1,9 +1,10 @@
 """Make the three image sizes the gallery needs from one map snapshot.
 
-    python tools/make_images.py <project-id> <image file>
+    python tools/make_images.py <project-id> <image file> [--featured]
 
 Writes img/full and img/card/<project-id>.webp, adds the map to that year's timeline sheet
-img/tile/<year>.webp, and prints the "w" and "h" values to put in data/projects.json. Needs Pillow (pip install pillow).
+img/tile/<year>.webp, and prints the "w" and "h" values to put in data/projects.json. Use --featured for
+a featured map: its card is shown larger, so it needs a larger picture. Needs Pillow (pip install pillow).
 """
 import sys
 from pathlib import Path
@@ -47,8 +48,10 @@ def sheet(year):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    featured = "--featured" in sys.argv
+    args = [a for a in sys.argv[1:] if a != "--featured"]
+    if len(args) != 2:
         sys.exit(__doc__)
-    w, h = make(sys.argv[1], sys.argv[2])
-    sheet(sys.argv[1].split("-")[0])
+    w, h = make(*args, sizes=(1800, 1200 if featured else 800))
+    sheet(args[0].split("-")[0])
     print(f'"w": {w}, "h": {h}')
